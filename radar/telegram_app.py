@@ -7,6 +7,7 @@ from telegram.ext import Application, CommandHandler, CallbackQueryHandler, Cont
 from .collector import collect
 from .storage import add_item, latest
 from .formatting import format_item
+from .translation import translate_item
 
 TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
 OWNER_ID = int(os.getenv("TELEGRAM_OWNER_ID", "0") or 0)
@@ -38,9 +39,13 @@ async def send_item(chat_id, item, context):
 async def scan(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not owner_only(update):
         return
-    status = await update.message.reply_text("⏳ جارٍ فحص المصادر العامة...")
+    status = await update.message.reply_text("⏳ جارٍ فحص المصادر العامة وترجمة النتائج...")
     items, errors = await asyncio.to_thread(collect, 25)
-    new_items = [x for x in items if add_item(x)]
+    new_items = []
+    for item in items:
+        translated = await asyncio.to_thread(translate_item, item)
+        if add_item(translated):
+            new_items.append(translated)
     await status.edit_text(f"انتهى الفحص. نتائج جديدة: {len(new_items)} | تعذّر الوصول إلى: {len(errors)} مصدر.")
     for item in new_items[:12]:
         await send_item(update.effective_chat.id, item, context)
@@ -57,8 +62,8 @@ async def latest_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 async def publish(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
-    await query.answer()
     if not query.from_user or query.from_user.id != OWNER_ID:
+        await query.answer("هذا الزر مخصص لمالك الرادار.", show_alert=True)
         return
     if not CHANNEL_ID:
         await query.answer("لم يتم ضبط TELEGRAM_CHANNEL_ID.", show_alert=True)
@@ -68,10 +73,11 @@ async def publish(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not item:
         await query.answer("لم أجد التقرير المحفوظ.", show_alert=True)
         return
+    await query.answer("جارٍ النشر بعد موافقتك...")
     await context.bot.send_message(chat_id=CHANNEL_ID, text=format_item(item), parse_mode=ParseMode.HTML,
                                    disable_web_page_preview=False)
     await query.edit_message_reply_markup(reply_markup=None)
-    await query.message.reply_text("تم النشر بعد موافقتك.")
+    await query.message.reply_text("تم النشر في VELTRIX بعد موافقتك.")
 
 def build_app():
     if not TOKEN or not OWNER_ID:
