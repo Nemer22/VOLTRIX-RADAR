@@ -10,7 +10,13 @@ import httpx
 
 from .sources import SOURCES
 
-DISCOVERY_TERMS = [\n    "crypto", "cryptocurrency", "blockchain", "web3", "defi", "ethereum", "bitcoin",\n    "solana", "ton", "token", "wallet", "nft", "dao", "layer 2", "layer-2",\n    "airdrop", "testnet", "mainnet", "smart contract", "on-chain", "onchain",\n]\n\nKEYWORDS = {
+DISCOVERY_TERMS = [
+    "crypto", "cryptocurrency", "blockchain", "web3", "defi", "ethereum", "bitcoin",
+    "solana", "ton", "token", "wallet", "nft", "dao", "layer 2", "layer-2",
+    "airdrop", "testnet", "mainnet", "smart contract", "on-chain", "onchain",
+]
+
+KEYWORDS = {
     "airdrop": ["airdrop", "claim", "points", "rewards", "retroactive", "token distribution", "incentive campaign"],
     "testnet": ["testnet", "devnet", "incentivized testnet", "public testnet", "test network"],
     "listing": ["listing", "listed", "trading starts", "exchange listing", "will list", "spot trading"],
