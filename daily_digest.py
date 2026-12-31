@@ -16,7 +16,7 @@ async def main():
     owner = os.getenv("TELEGRAM_OWNER_ID", "")
     if not token or not owner:
         raise SystemExit("Missing Telegram secrets.")
-    rows = recent(24, 100)
+    rows = [item for item in recent(24, 100) if item.get("category") in LABELS]
     lines = ["🛰️ <b>VOLTRIX RADAR | PROJECT DAILY DIGEST</b>", "New project discoveries and existing-project updates from the last 24 hours", ""]
     if not rows:
         lines.append("No new project findings were recorded in the last 24 hours.")
