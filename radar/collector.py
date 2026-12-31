@@ -78,10 +78,10 @@ def collect(max_items=60, per_source=12):
                     category = classify(title, summary, source.category)
                     item_id = hashlib.sha256((source.name + "|" + url.split("#", 1)[0]).encode()).hexdigest()
                     confidence = {
-                        "official": "ناشر رسمي (يحتاج تحققاً من الادعاء)",
-                        "data": "مصدر بيانات (يحتاج مراجعة)",
-                        "discovery": "إشارة اكتشاف غير مؤكدة",
-                    }.get(source.confidence, "مصدر إعلامي")
+                        "official": "Official publisher (claims still require verification)",
+                        "data": "Data source (review required)",
+                        "discovery": "Unverified discovery signal",
+                    }.get(source.confidence, "Media source")
                     found.append({
                         "item_id": item_id, "title": title, "url": url, "source": source.name,
                         "category": category, "published": published_date(entry),
