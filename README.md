@@ -1,50 +1,47 @@
 # VOLTRIX RADAR
 
-Arabic-first crypto and Web3 discovery radar for private Telegram monitoring.
+A private Telegram project-intelligence monitor focused on discovering new crypto/Web3 projects and tracking meaningful updates from existing projects.
 
-## What is implemented
-- Scheduled RSS/Atom collection from crypto media, official ecosystem release feeds, DeFi research, Product Hunt launches and GitHub updates. Discovery feeds are keyword-filtered for crypto/Web3 relevance.
-- Lightweight keyword classification for airdrops, testnets, listings, funding, security, TON, DeFi and new launches.
-- Original source language is preserved; translation is disabled.
-- SQLite-based duplicate detection, with GitHub Actions cache used to carry the scan database between runs.
-- Private Telegram notifications to the configured owner.
-- Daily English digest scheduled for 18:00 Algeria time (17:00 UTC).
+## Scope
+- **New projects:** early Web3 launches and ecosystem projects surfaced by discovery feeds.
+- **Existing projects:** official release notes, repository releases, changelogs and ecosystem announcements.
+- **Opportunities:** airdrop/reward campaigns, testnets/devnets and project launch milestones when identified in monitored sources.
+- **Evidence:** source URL, published/updated date and a label distinguishing official project sources from unverified discovery signals.
+- **Deduplication:** SQLite-based duplicate detection, with GitHub Actions cache used to carry the scan database between runs.
+- **Private Telegram alerts:** notifications go to the configured owner.
+- **Daily digest:** scheduled for 18:00 Algeria time (17:00 UTC).
 
-## Important: current limitations
-- This is an RSS-first MVP, not yet a complete global Web3 intelligence platform. It does not yet query every source discussed (including direct RootData/CryptoRank API integration, Galxe, Layer3, QuestN, DappRadar, exchange listing APIs, private social networks or all chain explorers).
-- No AI model is integrated yet. Current classification is rule-based and translation is best-effort; neither should be described as AI analysis.
-- RSS feeds can fail, change format or omit content. The source list is not exhaustive and cannot guarantee discovery of every new project.
-- A source label such as "official" identifies the publisher, not the truth of every claim in its content.
-- GitHub Actions schedules are best-effort and may run late. A 15-minute cron is not a real-time or always-on guarantee.
-- The daily digest uses the latest database snapshot available through Actions cache. Cache retention and availability are controlled by GitHub; this is not a durable hosted database.
-- Channel publication approval is available only when the private bot polling process is running and TELEGRAM_CHANNEL_ID is configured. The scheduled scanner currently sends source links for review; it does not publish to the channel.
+## Explicitly excluded
+General crypto news, market headlines, price analysis, opinion articles and media-news feeds are not part of VOLTRIX RADAR. A separate bot can be created for crypto news later.
+
+## Current sources
+Official project/repository feeds include Ethereum, Solana, Optimism, TON Core, Ethereum Go, Bitcoin Core, Arbitrum Nitro, Aave V3 and Uniswap V4. Product Hunt is used only as an unverified discovery signal and is filtered for crypto/Web3 relevance.
+
+## Important limitations
+- This remains an RSS/release-feed MVP, not a complete global Web3 intelligence platform. It does not yet directly integrate RootData, CryptoRank, Galxe, Layer3, QuestN, DappRadar, exchange APIs, private social networks or every ecosystem's announcements.
+- No AI model is integrated. Classification is rule-based; source labels are evidence hints, not independent verification of claims.
+- RSS feeds may fail, change format or omit content. Monitoring cannot guarantee discovery of every new project or every update.
+- GitHub Actions schedules are best-effort and may run late; a 15-minute cron is not an always-on guarantee.
+- The daily digest uses the latest database snapshot available through Actions cache. Cache retention and availability are controlled by GitHub and are not a durable hosted database.
+- Channel publication approval requires the private bot polling process to be running and TELEGRAM_CHANNEL_ID to be configured. The scheduled scanner sends findings privately and does not publish to the channel.
 
 ## Setup
-1. Create a Telegram bot with @BotFather.
-2. Add repository secrets in **Settings → Secrets and variables → Actions**:
-   - TELEGRAM_BOT_TOKEN
-   - TELEGRAM_OWNER_ID (your numeric Telegram user ID)
-   - TELEGRAM_CHANNEL_ID (optional; channel username such as @VELTRIXDM or numeric ID)
-3. Run **Actions → VOLTRIX Radar Scan → Run workflow** to test a scan.
-4. Check **Actions → Validate VOLTRIX RADAR** for syntax and regression test results.
+Repository secrets required in Settings → Secrets and variables → Actions:
+- TELEGRAM_BOT_TOKEN
+- TELEGRAM_OWNER_ID
+- TELEGRAM_CHANNEL_ID (optional; only if channel publishing is configured)
 
-## Local run
-    python -m venv .venv
-    # activate the virtual environment
-    pip install -r requirements.txt
-    cp .env.example .env
-    python main.py
-
-## Security
-Never commit bot tokens, API keys or private identifiers. Use GitHub Actions secrets or local environment variables. The bot responds only to the configured owner ID.
+Run Actions → VOLTRIX Radar Scan → Run workflow to test a scan.
 
 ## Project layout
-- radar/sources.py: public feed registry (including Solana Changelog, Optimism Mirror, DefiLlama Research, TON Core releases, Product Hunt and GitHub Blog)
-- radar/collector.py: fetch, parse, classify and date normalization
-- radar/storage.py: SQLite storage and recent-item queries
-- radar/translation.py: legacy translation module (not used; translation is disabled)
-- radar/formatting.py: Arabic Telegram report layout
-- radar/telegram_app.py: private bot commands and approval callback
-- scan_once.py: scheduled one-shot scan
-- daily_digest.py: daily report
+- radar/sources.py: project and repository feed registry; no news publishers
+- radar/collector.py: feed parsing, project-focused classification and date normalization
+- radar/storage.py: SQLite deduplication and recent-item queries
+- radar/formatting.py: project-finding Telegram message format
+- radar/telegram_app.py: private bot commands
+- scan_once.py: scheduled project scan
+- daily_digest.py: daily project digest
 - .github/workflows/: scheduled scans and validation
+
+## Security
+Never commit bot tokens, API keys or private identifiers. Keep them in GitHub Actions secrets.
