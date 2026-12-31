@@ -20,11 +20,11 @@ async def main():
         count = 0
         translation_fallbacks = 0
         for item in items:
-            if not add_item(translate_item(item)):
-                continue
-            translated = translate_item(item)
+            translated = await asyncio.to_thread(translate_item, item)
             if translated["title"] == item["title"] and item["title"]:
                 translation_fallbacks += 1
+            if not add_item(translated):
+                continue
             keyboard = None
             if os.getenv("TELEGRAM_CHANNEL_ID"):
                 keyboard = InlineKeyboardMarkup([[InlineKeyboardButton("مراجعة التقرير", url=item["url"])]])
