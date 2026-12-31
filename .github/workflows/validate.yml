@@ -18,4 +18,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - run: python -m compileall -q .
+      - name: Compile Python modules
+        run: python -m compileall -q .
+      - name: Run regression tests
+        run: python -m unittest discover -s tests -v
