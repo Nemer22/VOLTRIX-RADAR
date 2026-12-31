@@ -1,4 +1,4 @@
-"""RSS collector with fair per-source sampling and conservative evidence labels."""
+"""Project-focused RSS collector with conservative classification and evidence labels."""
 import hashlib
 import re
 import time
@@ -14,30 +14,31 @@ DISCOVERY_TERMS = [
     "crypto", "cryptocurrency", "blockchain", "web3", "defi", "ethereum", "bitcoin",
     "solana", "ton", "token", "wallet", "nft", "dao", "layer 2", "layer-2",
     "airdrop", "testnet", "mainnet", "smart contract", "on-chain", "onchain",
+    "decentralized", "dapp", "protocol", "rollup", "staking",
 ]
 
 KEYWORDS = {
     "airdrop": ["airdrop", "claim", "points", "rewards", "retroactive", "token distribution", "incentive campaign"],
     "testnet": ["testnet", "devnet", "incentivized testnet", "public testnet", "test network"],
-    "listing": ["listing", "listed", "trading starts", "exchange listing", "will list", "spot trading"],
+    "project_update": ["release", "released", "update", "updated", "upgrade", "version ", "changelog", "now live", "available"],
+    "new_project": ["launches", "launch", "introduces", "announces", "unveils", "debut", "new protocol", "new project"],
     "funding": ["funding", "raises", "raised", "seed round", "series a", "series b", "investment", "backed by", "venture round"],
-    "security": ["exploit", "hack", "vulnerability", "security incident", "attack", "drained", "rug pull"],
     "ton": ["ton blockchain", "telegram mini app", "ton ecosystem", "the open network", "ton foundation"],
     "defi": ["defi", "tvl", "liquidity", "protocol", "lending", "dex", "yield"],
     "nft_gaming": ["nft", "gaming", "gamefi", "web3 game", "digital collectibles"],
     "infrastructure": ["layer 2", "layer-2", "rollup", "modular blockchain", "infrastructure", "mainnet upgrade"],
-    "new_project": ["launches", "mainnet", "launch", "introduces", "announces", " unveils", "debut"],
+    "security_update": ["audit", "security", "vulnerability", "patch", "bug bounty"],
 }
 
 def clean(value):
-    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", value or "")).strip()
+    return re.sub(r"\\s+", " ", re.sub(r"<[^>]+>", " ", value or "")).strip()
 
 def classify(title, summary, fallback):
     text = (title + " " + summary).lower()
     for category, words in KEYWORDS.items():
         if any(word in text for word in words):
             return category
-    return fallback
+    return fallback if fallback != "discovery" else "new_project"
 
 def published_date(entry):
     parsed = entry.get("published_parsed") or entry.get("updated_parsed")
@@ -64,7 +65,7 @@ def published_date(entry):
             return value
 
 def collect(max_items=60, per_source=12):
-    """Collect a balanced sample so the first feeds cannot crowd out later sources."""
+    """Collect project launches and updates only; news publishers are not registered."""
     found, errors = [], []
     headers = {"User-Agent": "VOLTRIX-RADAR/1.0 (+https://github.com/Nemer22/VOLTRIX-RADAR)"}
     with httpx.Client(timeout=18, follow_redirects=True, headers=headers) as client:
@@ -81,13 +82,13 @@ def collect(max_items=60, per_source=12):
                     if not title or not url.startswith(("http://", "https://")):
                         continue
                     summary = clean(entry.get("summary", entry.get("description", "")))[:1200]
+                    if source.confidence == "discovery":
+                        searchable = (title + " " + summary).lower()
+                        if not any(term in searchable for term in DISCOVERY_TERMS):
+                            continue
                     category = classify(title, summary, source.category)
                     item_id = hashlib.sha256((source.name + "|" + url.split("#", 1)[0]).encode()).hexdigest()
-                    confidence = {
-                        "official": "Official publisher (claims still require verification)",
-                        "data": "Data source (review required)",
-                        "discovery": "Unverified discovery signal",
-                    }.get(source.confidence, "Media source")
+                    confidence = "Unverified discovery signal" if source.confidence == "discovery" else "Official project/repository source"
                     found.append({
                         "item_id": item_id, "title": title, "url": url, "source": source.name,
                         "category": category, "published": published_date(entry),
