@@ -15,10 +15,10 @@ A private Telegram project-intelligence monitor focused on discovering new crypt
 General crypto news, market headlines, price analysis, opinion articles and media-news feeds are not part of VOLTRIX RADAR. A separate bot can be created for crypto news later.
 
 ## Current sources
-Official project/repository feeds include Ethereum, Solana, Optimism, TON Core, Ethereum Go, Bitcoin Core, Arbitrum Nitro, Aave V3 and Uniswap V4. Product Hunt is used only as an unverified discovery signal and is filtered for crypto/Web3 relevance.
+Official feeds now cover Ethereum, Solana, Optimism, TON Core, Bitcoin Core, Arbitrum, Polygon, Avalanche, NEAR, Sui, Aptos, Cosmos, Polkadot, Cardano, Celestia, Starknet, zkSync, Chainlink, BNB Chain, Aave, Uniswap, Compound, Lido and Safe. Product Hunt is used only as an unverified discovery signal and is filtered for crypto/Web3 relevance. Feed entries older than 180 days are excluded; undated entries are retained but require manual review.
 
 ## Important limitations
-- This remains an RSS/release-feed MVP, not a complete global Web3 intelligence platform. It does not yet directly integrate RootData, CryptoRank, Galxe, Layer3, QuestN, DappRadar, exchange APIs, private social networks or every ecosystem's announcements.
+- This remains an expanded RSS/release-feed MVP, not a complete global Web3 intelligence platform. RootData and CryptoRank API connectors are not yet active: their keys and endpoint entitlements must be configured and verified first. CryptoRank's free Sandbox is primarily market-data access; its fundraising and drophunting datasets require higher tiers. Galxe, Layer3, QuestN and DappRadar do not currently have public, unauthenticated discovery integrations in this bot.
 - No AI model is integrated. Classification is rule-based; source labels are evidence hints, not independent verification of claims.
 - RSS feeds may fail, change format or omit content. Monitoring cannot guarantee discovery of every new project or every update.
 - GitHub Actions schedules are best-effort and may run late; a 15-minute cron is not an always-on guarantee.
