@@ -1,11 +1,13 @@
-"""RSS collector, lightweight classifier and conservative evidence labels."""
+"""RSS collector with robust date parsing and conservative evidence labels."""
 import hashlib
 import re
 import time
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
+
 import feedparser
 import httpx
-from email.utils import parsedate_to_datetime
-from datetime import timezone
+
 from .sources import SOURCES
 
 KEYWORDS = {
@@ -19,8 +21,8 @@ KEYWORDS = {
     "new_project": ["launches", "mainnet", "launch", "introduces", "announces"],
 }
 
-def clean(text):
-    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", text or "")).strip()
+def clean(value):
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", value or "")).strip()
 
 def classify(title, summary, fallback):
     text = (title + " " + summary).lower()
@@ -30,14 +32,28 @@ def classify(title, summary, fallback):
     return fallback
 
 def published_date(entry):
+    parsed = entry.get("published_parsed") or entry.get("updated_parsed")
+    if parsed:
+        try:
+            return datetime(*parsed[:6], tzinfo=timezone.utc).isoformat()
+        except (TypeError, ValueError):
+            pass
     value = entry.get("published") or entry.get("updated") or ""
+    if not value:
+        return ""
     try:
-        dt = parsedate_to_datetime(value)
+        dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
         if dt.tzinfo is None:
             dt = dt.replace(tzinfo=timezone.utc)
-        return dt.isoformat()
-    except Exception:
-        return value
+        return dt.astimezone(timezone.utc).isoformat()
+    except ValueError:
+        try:
+            dt = parsedate_to_datetime(value)
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            return dt.astimezone(timezone.utc).isoformat()
+        except (TypeError, ValueError, OverflowError):
+            return value
 
 def collect(max_items=25):
     found, errors = [], []
@@ -48,17 +64,21 @@ def collect(max_items=25):
                 response = client.get(source.url)
                 response.raise_for_status()
                 parsed = feedparser.parse(response.text)
+                if getattr(parsed, "bozo", False) and not parsed.entries:
+                    raise ValueError("invalid or empty feed")
                 for entry in parsed.entries[:max_items]:
                     title = clean(entry.get("title", ""))
                     url = entry.get("link", "")
-                    if not title or not url.startswith(("http://","https://")):
+                    if not title or not url.startswith(("http://", "https://")):
                         continue
-                    summary = clean(entry.get("summary", entry.get("description", "")))[:900]
+                    summary = clean(entry.get("summary", entry.get("description", "")))[:1200]
                     category = classify(title, summary, source.category)
-                    item_id = hashlib.sha256((source.name + "|" + url).encode()).hexdigest()
-                    confidence = "مصدر رسمي" if source.confidence == "official" else (
-                        "مصدر بيانات" if source.confidence == "data" else "مصدر إعلامي"
-                    )
+                    item_id = hashlib.sha256((source.name + "|" + url.split("#", 1)[0]).encode()).hexdigest()
+                    confidence = {
+                        "official": "مصدر رسمي",
+                        "data": "مصدر بيانات",
+                        "discovery": "إشارة اكتشاف",
+                    }.get(source.confidence, "مصدر إعلامي")
                     found.append({
                         "item_id": item_id, "title": title, "url": url, "source": source.name,
                         "category": category, "published": published_date(entry),
