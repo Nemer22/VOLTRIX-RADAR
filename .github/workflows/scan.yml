@@ -26,7 +26,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: voltrix_radar.db
-          key: radar-db-scan-\${{ github.run_id }}
+          key: radar-db-scan-${{ github.run_id }}
           restore-keys: |
             radar-db-scan-
       - run: pip install -r requirements.txt
@@ -34,7 +34,7 @@ jobs:
         run: python -m compileall -q .
       - name: Scan sources and notify owner
         env:
-          TELEGRAM_BOT_TOKEN: \${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_OWNER_ID: \${{ secrets.TELEGRAM_OWNER_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_OWNER_ID: ${{ secrets.TELEGRAM_OWNER_ID }}
           DATABASE_PATH: voltrix_radar.db
         run: python scan_once.py
