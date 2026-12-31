@@ -1,4 +1,4 @@
-"""Public RSS source registry. Feeds are discovery signals, not automatic proof."""
+"""Public RSS/Atom source registry. Feeds are discovery signals, not automatic proof."""
 from dataclasses import dataclass
 
 @dataclass(frozen=True)
@@ -8,7 +8,7 @@ class Source:
     category: str
     confidence: str = "media"
 
-# Public RSS/Atom feeds; availability is checked on every scheduled scan.
+# Public feeds. Discovery feeds are filtered to crypto/Web3-relevant launches.
 SOURCES = [
     Source("CoinDesk", "https://www.coindesk.com/arc/outboundfeeds/rss/", "news"),
     Source("Cointelegraph", "https://cointelegraph.com/rss", "news"),
@@ -17,10 +17,11 @@ SOURCES = [
     Source("The Block", "https://www.theblock.co/rss.xml", "news"),
     Source("CryptoSlate", "https://cryptoslate.com/feed/", "news"),
     Source("Blockworks", "https://blockworks.co/feed", "news"),
-    Source("TON Blog", "https://blog.ton.org/rss.xml", "ton", "official"),
     Source("Ethereum Blog", "https://blog.ethereum.org/feed.xml", "ethereum", "official"),
-    Source("Solana Blog", "https://solana.com/news/rss.xml", "solana", "official"),
-    Source("Base Blog", "https://base.mirror.xyz/feed/atom", "base", "official"),
-    Source("Optimism Blog", "https://www.optimism.io/blog/rss.xml", "ethereum", "official"),
-    Source("DefiLlama", "https://defillama.com/blog/rss.xml", "defi", "data"),
+    Source("Solana Changelog", "https://solana.com/changelog/rss.xml", "solana", "official"),
+    Source("Optimism Collective", "https://optimism.mirror.xyz/feed/atom", "ethereum", "official"),
+    Source("DefiLlama Research", "https://defillama.com/research/feed", "defi", "data"),
+    Source("TON Core Releases", "https://github.com/ton-blockchain/ton/releases.atom", "ton", "official"),
+    Source("Product Hunt Launches", "https://www.producthunt.com/feed", "discovery", "discovery"),
+    Source("GitHub Blog", "https://github.blog/feed/", "discovery", "discovery"),
 ]
