@@ -18,11 +18,19 @@ jobs:
         with:
           python-version: "3.12"
           cache: "pip"
+      - name: Restore deduplication database
+        uses: actions/cache@v4
+        with:
+          path: voltrix_radar.db
+          key: radar-db-${{ github.run_id }}
+          restore-keys: |
+            radar-db-
       - run: pip install -r requirements.txt
+      - name: Check Python syntax
+        run: python -m compileall -q .
       - name: Scan sources and notify owner
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_OWNER_ID: ${{ secrets.TELEGRAM_OWNER_ID }}
-          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
-          DATABASE_PATH: /tmp/voltrix_radar.db
+          DATABASE_PATH: voltrix_radar.db
         run: python scan_once.py
