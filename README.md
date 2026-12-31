@@ -3,15 +3,15 @@
 Arabic-first crypto and Web3 discovery radar for private Telegram monitoring.
 
 ## What is implemented
-- Scheduled RSS/Atom collection from selected crypto media and official ecosystem blogs.
+- Scheduled RSS/Atom collection from crypto media, official ecosystem release feeds, DeFi research, Product Hunt launches and GitHub updates. Discovery feeds are keyword-filtered for crypto/Web3 relevance.
 - Lightweight keyword classification for airdrops, testnets, listings, funding, security, TON, DeFi and new launches.
-- Best-effort English-to-Arabic translation using a free public translation endpoint. If translation is unavailable, the original text is retained.
+- Original source language is preserved; translation is disabled.
 - SQLite-based duplicate detection, with GitHub Actions cache used to carry the scan database between runs.
 - Private Telegram notifications to the configured owner.
-- Daily Arabic digest scheduled for 18:00 Algeria time (17:00 UTC).
+- Daily English digest scheduled for 18:00 Algeria time (17:00 UTC).
 
 ## Important: current limitations
-- This is an RSS-first MVP, not yet a complete global Web3 intelligence platform. It does not yet query every source discussed (including RootData, CryptoRank, Galxe, Layer3, QuestN, DappRadar, exchange listing APIs, social networks or all chain explorers).
+- This is an RSS-first MVP, not yet a complete global Web3 intelligence platform. It does not yet query every source discussed (including direct RootData/CryptoRank API integration, Galxe, Layer3, QuestN, DappRadar, exchange listing APIs, private social networks or all chain explorers).
 - No AI model is integrated yet. Current classification is rule-based and translation is best-effort; neither should be described as AI analysis.
 - RSS feeds can fail, change format or omit content. The source list is not exhaustive and cannot guarantee discovery of every new project.
 - A source label such as "official" identifies the publisher, not the truth of every claim in its content.
@@ -39,10 +39,10 @@ Arabic-first crypto and Web3 discovery radar for private Telegram monitoring.
 Never commit bot tokens, API keys or private identifiers. Use GitHub Actions secrets or local environment variables. The bot responds only to the configured owner ID.
 
 ## Project layout
-- radar/sources.py: public feed registry
+- radar/sources.py: public feed registry (including Solana Changelog, Optimism Mirror, DefiLlama Research, TON Core releases, Product Hunt and GitHub Blog)
 - radar/collector.py: fetch, parse, classify and date normalization
 - radar/storage.py: SQLite storage and recent-item queries
-- radar/translation.py: free best-effort Arabic translation
+- radar/translation.py: legacy translation module (not used; translation is disabled)
 - radar/formatting.py: Arabic Telegram report layout
 - radar/telegram_app.py: private bot commands and approval callback
 - scan_once.py: scheduled one-shot scan
