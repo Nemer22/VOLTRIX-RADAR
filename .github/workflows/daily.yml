@@ -1,0 +1,35 @@
+name: VOLTRIX Daily Digest
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 18:00 Algeria time (UTC+1); GitHub cron can be delayed.
+    - cron: "0 17 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+      - name: Restore radar database
+        uses: actions/cache@v4
+        with:
+          path: voltrix_radar.db
+          key: radar-db-digest-${{ github.run_id }}
+          restore-keys: |
+            radar-db-
+      - run: pip install -r requirements.txt
+      - name: Send daily digest
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_OWNER_ID: ${{ secrets.TELEGRAM_OWNER_ID }}
+          DATABASE_PATH: voltrix_radar.db
+        run: python daily_digest.py
