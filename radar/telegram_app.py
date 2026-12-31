@@ -6,7 +6,7 @@ from telegram.constants import ParseMode
 from telegram.ext import Application, CommandHandler, CallbackQueryHandler, ContextTypes
 from .collector import collect
 from .storage import add_item, latest
-from .formatting import format_item
+from .formatting import format_item, LABELS
 
 TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
 OWNER_ID = int(os.getenv("TELEGRAM_OWNER_ID", "0") or 0)
@@ -51,7 +51,7 @@ async def scan(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def latest_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not owner_only(update):
         return
-    rows = latest(8)
+    rows = [item for item in latest(100) if item.get("category") in LABELS][:8]
     if not rows:
         await update.message.reply_text("No saved project findings yet. Use /scan to start.")
         return
