@@ -7,7 +7,6 @@ from telegram.constants import ParseMode
 from radar.collector import collect
 from radar.storage import add_item
 from radar.formatting import format_item
-from radar.translation import translate_item
 
 async def main():
     load_dotenv()
@@ -24,25 +23,21 @@ async def main():
     async with Bot(token) as bot:
         count = 0
         duplicates = 0
-        translation_fallbacks = 0
         for item in items:
-            translated = await asyncio.to_thread(translate_item, item)
-            if translated["title"] == item["title"] and item["title"]:
-                translation_fallbacks += 1
-            if not add_item(translated):
+            if not add_item(item):
                 duplicates += 1
                 continue
             keyboard = None
             if os.getenv("TELEGRAM_CHANNEL_ID"):
-                keyboard = InlineKeyboardMarkup([[InlineKeyboardButton("مراجعة التقرير", url=item["url"])]])
-            await bot.send_message(chat_id=int(owner), text=format_item(translated), parse_mode=ParseMode.HTML,
+                keyboard = InlineKeyboardMarkup([[InlineKeyboardButton("Review report", url=item["url"])]])
+            await bot.send_message(chat_id=int(owner), text=format_item(item), parse_mode=ParseMode.HTML,
                                    disable_web_page_preview=False, reply_markup=keyboard)
             count += 1
         print(f"New items sent: {count}")
         print(f"Already-seen items skipped: {duplicates}")
-        print(f"Translation fallbacks: {translation_fallbacks}")
+        print("Translation: disabled; original source language preserved.")
         if count == 0:
             print("No Telegram message was sent because no unseen feed entries were available.")
-    
+
 if __name__ == "__main__":
     asyncio.run(main())
