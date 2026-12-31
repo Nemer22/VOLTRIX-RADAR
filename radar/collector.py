@@ -1,0 +1,71 @@
+"""RSS collector, lightweight classifier and conservative evidence labels."""
+import hashlib
+import re
+import time
+import feedparser
+import httpx
+from email.utils import parsedate_to_datetime
+from datetime import timezone
+from .sources import SOURCES
+
+KEYWORDS = {
+    "airdrop": ["airdrop", "claim", "points", "rewards", "retroactive"],
+    "testnet": ["testnet", "devnet", "incentivized testnet", "public test"],
+    "listing": ["listing", "listed", "trading starts", "exchange listing"],
+    "funding": ["funding", "raises", "raised", "seed round", "series a", "investment"],
+    "security": ["exploit", "hack", "vulnerability", "security incident"],
+    "ton": ["ton blockchain", "telegram mini app", "ton ecosystem"],
+    "defi": ["defi", "tvl", "liquidity", "protocol"],
+    "new_project": ["launches", "mainnet", "launch", "introduces", "announces"],
+}
+
+def clean(text):
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", text or "")).strip()
+
+def classify(title, summary, fallback):
+    text = (title + " " + summary).lower()
+    for category, words in KEYWORDS.items():
+        if any(word in text for word in words):
+            return category
+    return fallback
+
+def published_date(entry):
+    value = entry.get("published") or entry.get("updated") or ""
+    try:
+        dt = parsedate_to_datetime(value)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.isoformat()
+    except Exception:
+        return value
+
+def collect(max_items=25):
+    found, errors = [], []
+    headers = {"User-Agent": "VOLTRIX-RADAR/1.0 (+https://github.com/Nemer22/VOLTRIX-RADAR)"}
+    with httpx.Client(timeout=18, follow_redirects=True, headers=headers) as client:
+        for source in SOURCES:
+            try:
+                response = client.get(source.url)
+                response.raise_for_status()
+                parsed = feedparser.parse(response.text)
+                for entry in parsed.entries[:max_items]:
+                    title = clean(entry.get("title", ""))
+                    url = entry.get("link", "")
+                    if not title or not url.startswith(("http://","https://")):
+                        continue
+                    summary = clean(entry.get("summary", entry.get("description", "")))[:900]
+                    category = classify(title, summary, source.category)
+                    item_id = hashlib.sha256((source.name + "|" + url).encode()).hexdigest()
+                    confidence = "مصدر رسمي" if source.confidence == "official" else (
+                        "مصدر بيانات" if source.confidence == "data" else "مصدر إعلامي"
+                    )
+                    found.append({
+                        "item_id": item_id, "title": title, "url": url, "source": source.name,
+                        "category": category, "published": published_date(entry),
+                        "summary": summary, "confidence": confidence
+                    })
+            except Exception as exc:
+                errors.append(f"{source.name}: {type(exc).__name__}")
+            time.sleep(0.15)
+    found.sort(key=lambda x: x.get("published", ""), reverse=True)
+    return found[:max_items], errors
