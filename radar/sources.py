@@ -1,4 +1,4 @@
-"""Public RSS/Atom source registry. Feeds are discovery signals, not automatic proof."""
+"""Project discovery and official project-update feeds. No crypto-news publishers."""
 from dataclasses import dataclass
 
 @dataclass(frozen=True)
@@ -6,22 +6,18 @@ class Source:
     name: str
     url: str
     category: str
-    confidence: str = "media"
+    confidence: str = "official"
 
-# Public feeds. Discovery feeds are filtered to crypto/Web3-relevant launches.
 SOURCES = [
-    Source("CoinDesk", "https://www.coindesk.com/arc/outboundfeeds/rss/", "news"),
-    Source("Cointelegraph", "https://cointelegraph.com/rss", "news"),
-    Source("Decrypt", "https://decrypt.co/feed", "news"),
-    Source("Bitcoin Magazine", "https://bitcoinmagazine.com/.rss/full/", "bitcoin"),
-    Source("The Block", "https://www.theblock.co/rss.xml", "news"),
-    Source("CryptoSlate", "https://cryptoslate.com/feed/", "news"),
-    Source("Blockworks", "https://blockworks.co/feed", "news"),
-    Source("Ethereum Blog", "https://blog.ethereum.org/feed.xml", "ethereum", "official"),
-    Source("Solana Changelog", "https://solana.com/changelog/rss.xml", "solana", "official"),
-    Source("Optimism Collective", "https://optimism.mirror.xyz/feed/atom", "ethereum", "official"),
-    Source("DefiLlama Research", "https://defillama.com/research/feed", "defi", "data"),
-    Source("TON Core Releases", "https://github.com/ton-blockchain/ton/releases.atom", "ton", "official"),
+    Source("Ethereum Blog", "https://blog.ethereum.org/feed.xml", "ethereum"),
+    Source("Solana Changelog", "https://solana.com/changelog/rss.xml", "solana"),
+    Source("Optimism Collective", "https://optimism.mirror.xyz/feed/atom", "optimism"),
+    Source("TON Core Releases", "https://github.com/ton-blockchain/ton/releases.atom", "ton"),
+    Source("Ethereum Go Client Releases", "https://github.com/ethereum/go-ethereum/releases.atom", "ethereum"),
+    Source("Solana Repository Releases", "https://github.com/solana-labs/solana/releases.atom", "solana"),
+    Source("Bitcoin Core Releases", "https://github.com/bitcoin/bitcoin/releases.atom", "bitcoin"),
+    Source("Arbitrum Nitro Releases", "https://github.com/OffchainLabs/nitro/releases.atom", "arbitrum"),
+    Source("Aave V3 Releases", "https://github.com/aave/aave-v3-core/releases.atom", "defi"),
+    Source("Uniswap V4 Releases", "https://github.com/Uniswap/v4-core/releases.atom", "defi"),
     Source("Product Hunt Launches", "https://www.producthunt.com/feed", "discovery", "discovery"),
-    Source("GitHub Blog", "https://github.blog/feed/", "discovery", "discovery"),
 ]
