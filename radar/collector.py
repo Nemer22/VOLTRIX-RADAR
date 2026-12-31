@@ -64,7 +64,21 @@ def published_date(entry):
         except (TypeError, ValueError, OverflowError):
             return value
 
-def collect(max_items=60, per_source=12):
+def is_recent(value, max_age_days=180):
+    """Reject stale feed entries while allowing undated items for manual review."""
+    if not value:
+        return True
+    try:
+        dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        age_days = (datetime.now(timezone.utc) - dt.astimezone(timezone.utc)).days
+        return -1 <= age_days <= max_age_days
+    except (TypeError, ValueError, OverflowError):
+        return True
+
+
+def collect(max_items=100, per_source=15):
     """Collect project launches and updates only; news publishers are not registered."""
     found, errors = [], []
     headers = {"User-Agent": "VOLTRIX-RADAR/1.0 (+https://github.com/Nemer22/VOLTRIX-RADAR)"}
@@ -86,12 +100,15 @@ def collect(max_items=60, per_source=12):
                         searchable = (title + " " + summary).lower()
                         if not any(term in searchable for term in DISCOVERY_TERMS):
                             continue
+                    published = published_date(entry)
+                    if not is_recent(published):
+                        continue
                     category = classify(title, summary, source.category)
                     item_id = hashlib.sha256((source.name + "|" + url.split("#", 1)[0]).encode()).hexdigest()
                     confidence = "Unverified discovery signal" if source.confidence == "discovery" else "Official project/repository source"
                     found.append({
                         "item_id": item_id, "title": title, "url": url, "source": source.name,
-                        "category": category, "published": published_date(entry),
+                        "category": category, "published": published,
                         "summary": summary, "confidence": confidence
                     })
             except Exception as exc:
