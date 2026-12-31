@@ -31,7 +31,7 @@ KEYWORDS = {
 }
 
 def clean(value):
-    return re.sub(r"\\s+", " ", re.sub(r"<[^>]+>", " ", value or "")).strip()
+    return re.sub(r"\s+, " ", re.sub(r"<[^>]+>", " ", value or "")).strip()
 
 def classify(title, summary, fallback):
     text = (title + " " + summary).lower()
