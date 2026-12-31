@@ -27,13 +27,13 @@ jobs:
         uses: actions/cache@v4
         with:
           path: voltrix_radar.db
-          key: radar-db-digest-\${{ github.run_id }}
+          key: radar-db-digest-${{ github.run_id }}
           restore-keys: |
             radar-db-scan-
       - run: pip install -r requirements.txt
       - name: Send daily digest
         env:
-          TELEGRAM_BOT_TOKEN: \${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_OWNER_ID: \${{ secrets.TELEGRAM_OWNER_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_OWNER_ID: ${{ secrets.TELEGRAM_OWNER_ID }}
           DATABASE_PATH: voltrix_radar.db
         run: python daily_digest.py
