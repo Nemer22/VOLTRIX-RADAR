@@ -1,4 +1,4 @@
-"""Owner-only Telegram bot with explicit channel publication approval."""
+"""Owner-only Telegram bot for project discovery and update monitoring."""
 import os
 import asyncio
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
@@ -20,31 +20,31 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
     await update.message.reply_text(
         "Welcome to VOLTRIX RADAR 🛰️\n"
-        "I monitor public sources and send new findings in their original language.\n\n"
-        "/scan — scan sources now\n/latest — latest findings\n/help — help"
+        "I track new Web3 projects and updates from existing projects. General crypto news is excluded.\n\n"
+        "/scan — scan project sources now\n/latest — latest project findings\n/help — help"
     )
 
 async def help_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if owner_only(update):
-        await update.message.reply_text("Available commands:\n/scan to scan sources\n/latest to view recent findings. Channel publication requires your approval button.")
+        await update.message.reply_text("Commands:\n/scan — discover new projects and project updates\n/latest — show recent findings. General market/news articles are outside this bot.")
 
 async def send_item(chat_id, item, context):
     keyboard = None
     if CHANNEL_ID:
-        keyboard = InlineKeyboardMarkup([[InlineKeyboardButton("✅ Approve publication to VELTRIX", callback_data=f"publish:{item['item_id']}")]])
+        keyboard = InlineKeyboardMarkup([[InlineKeyboardButton("Review source", url=item["url"])]])
     await context.bot.send_message(chat_id=chat_id, text=format_item(item), parse_mode=ParseMode.HTML,
                                    disable_web_page_preview=False, reply_markup=keyboard)
 
 async def scan(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not owner_only(update):
         return
-    status = await update.message.reply_text("⏳ Scanning public sources...")
+    status = await update.message.reply_text("⏳ Scanning project discovery and official update feeds...")
     items, errors = await asyncio.to_thread(collect, 60)
     new_items = []
     for item in items:
         if add_item(item):
             new_items.append(item)
-    await status.edit_text(f"Scan complete. New findings: {len(new_items)} | Unavailable sources: {len(errors)} | Translation: disabled.")
+    await status.edit_text(f"Project scan complete. New findings: {len(new_items)} | Unavailable feeds: {len(errors)}.")
     for item in new_items[:12]:
         await send_item(update.effective_chat.id, item, context)
 
@@ -53,7 +53,7 @@ async def latest_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
     rows = latest(8)
     if not rows:
-        await update.message.reply_text("No saved findings yet. Use /scan to start.")
+        await update.message.reply_text("No saved project findings yet. Use /scan to start.")
         return
     for item in rows:
         await send_item(update.effective_chat.id, item, context)
