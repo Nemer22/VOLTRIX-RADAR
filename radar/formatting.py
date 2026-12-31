@@ -4,9 +4,10 @@ from html import escape
 LABELS = {
     "airdrop":"إيردروب / مكافآت", "testnet":"شبكة اختبار", "listing":"إدراج عملة",
     "funding":"تمويل واستثمار", "security":"أمن وتحذيرات", "ton":"TON وTelegram",
-    "defi":"DeFi", "new_project":"مشروع أو إطلاق جديد", "news":"أخبار كريبتو",
-    "ethereum":"Ethereum", "solana":"Solana", "base":"Base", "bitcoin":"Bitcoin",
-    "builders":"نشاط المطورين"
+    "defi":"التمويل اللامركزي DeFi", "new_project":"مشروع أو إطلاق جديد",
+    "news":"أخبار كريبتو", "ethereum":"Ethereum", "solana":"Solana",
+    "base":"Base", "bitcoin":"Bitcoin", "builders":"نشاط المطورين",
+    "nft_gaming":"NFT وألعاب Web3", "infrastructure":"بنية تحتية وطبقات بلوكشين"
 }
 
 def format_item(item):
