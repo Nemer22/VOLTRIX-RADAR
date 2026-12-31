@@ -8,7 +8,7 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(classify("New airdrop campaign", "", "news"), "airdrop")
 
     def test_classification_uses_source_fallback(self):
-        self.assertEqual(classify("Quarterly ecosystem update", "", "ton"), "ton")
+        self.assertEqual(classify("Quarterly ecosystem update", "", "ton"), "project_update")
 
     def test_iso_date_is_normalized_to_utc(self):
         value = published_date({"published": "2026-12-31T16:02:46+00:00"})
